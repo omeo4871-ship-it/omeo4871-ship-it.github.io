@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.omeo4871.yorungekaptani",
+        "sha256_cert_fingerprints": ["66:92:FE:9A:6F:6D:BD:A1:CE:CC:11:DD:9B:ED:E9:6D:A1:EE:95:6C:8B:85:DF:8A:82:67:BB:CE:01:8A:54:93"]
+      }
+    }]
