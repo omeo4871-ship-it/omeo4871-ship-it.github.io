@@ -1,1 +1,54 @@
-.
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0F1226">
+<link rel="manifest" href="manifest.json">
+<title>Yörünge Kaptanı</title>
+<style>
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0F1226;color:#fff;font-family:system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+#wr{position:relative;width:min(100vw - 16px,(100dvh - 80px)*.69)}
+#cv{display:block;width:100%;aspect-ratio:360/520;touch-action:none}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;box-sizing:border-box;background:rgba(15,18,38,.9);text-align:center}
+button{font:inherit;font-size:14px;background:#1C2040;color:#fff;border:1px solid #5A6089;border-radius:8px;padding:8px 12px;min-height:40px}
+#ov button{width:100%;max-width:280px}
+#ov button.pr{background:#5DCAA5;color:#04342C;border-color:#5DCAA5;font-weight:600}
+#ov button.on{border:2px solid #5DCAA5}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:300px}
+.sm{font-size:12px;color:#AFB3D0}
+.go{color:#FAC775;font-size:14px}
+</style>
+</head>
+<body>
+<div id="wr"><canvas id="cv" tabindex="0"></canvas><div id="ov"></div></div>
+<button id="pz" style="margin-top:8px">Duraklat</button>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),ov=$('ov'),R=Math.random,TAU=Math.PI*2,SPD=430;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PC=['#EF9F27','#5DCAA5','#ED93B1','#85B7EB','#AFA9EC','#F0997B'];
+const CN=['Beyaz','Altın','Zümrüt','Pembe','Mavi','Mor','Mercan','Limon'],CH=['#FFFFFF','#FAC775','#5DCAA5','#ED93B1','#85B7EB','#AFA9EC','#F0997B','#C0DD97'],SN=['ok','roket','UFO','kuyruklu','yıldız','jet'];
+const TR=[['Mavi',0,'#85B7EB'],['Altın',40,'#FAC775'],['Zümrüt',90,'#5DCAA5'],['Pembe',150,'#ED93B1'],['Gökkuşağı',300,'']];
+const sky=Array.from({length:70},()=>({x:R()*360,y:R()*520,z:.1+R()*.35,s:.6+R()*1.4}));
+let d={best:0,money:0,owned:1,skin:0,tr:[0],trail:0,sk:0,snd:true};
+try{Object.assign(d,JSON.parse(localStorage.getItem('yorunge2'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('yorunge2',JSON.stringify(d))}catch(e){}};
+let S='menu',P,sh,score,stars,shields,combo,caught,earn,cam,fresh=null,page=0,note='',t=0,msg='',msgT=0,parts=[],trail=[],ac,last=0,overAt=0;
+const skin=i=>({s:i%6,c:(i+Math.floor(i/6))%8}),sname=i=>CN[skin(i).c]+' '+SN[skin(i).s];
+function beep(f,len){if(!d.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(.08,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+len);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+len)}catch(e){}}
+function path(x,pts){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()}
+function dot(x,a,b,r,c){x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,TAU);x.fill()}
+function oval(x,a,b,rx,ry){x.beginPath();x.ellipse(a,b,rx,ry,0,0,TAU);x.fill()}
+function craft(x,s,c){
+x.fillStyle=c;
+if(s===0)path(x,[[12,0],[-8,-8],[-4,0],[-8,8]]);
+if(s===1){oval(x,1,0,12,5.5);path(x,[[-4,-4],[-12,-11],[-10,-2]]);path(x,[[-4,4],[-12,11],[-10,2]]);dot(x,4,0,2.5,'#0F1226')}
+if(s===2){oval(x,0,2,14,5.5);x.beginPath();x.arc(0,-1,7,Math.PI,0);x.fill();[-7,0,7].forEach(a=>dot(x,a,3,1.5,'#0F1226'))}
+if(s===3){const a=x.globalAlpha;x.globalAlpha=a*.5;path(x,[[2,-7],[-22,0],[2,7]]);x.globalAlpha=a;dot(x,3,0,7,c)}
+if(s===4){const p=[];for(let i=0;i<10;i++){const a=i*TAU/10+t*3,r=i%2?5:12;p.push([Math.cos(a)*r,Math.sin(a)*r])}path(x,p)}
+if(s===5)path(x,[[14,0],[-1,-3],[-7,-12],[-10,-11],[-7,-2],[-12,-5],[-12,5],[-7,2],[-10,11],[-7,12],[-1,3]])}
+function make(prev,n){
+const amp=n>8&&R()<.6?Math.min(55,(n-8)*5):0,bx=70+amp+R()*(220-2*amp),y=prev.y-(175+R()*50),r=R();
+return{bx,x:bx,y,amp,sp:.7+R()*.6,ph:R()*TAU,R:Math.max(38,58-n*.8),c:n%PC.length,it:r<.8?{star:r<.18,x:(prev.bx+bx)/2+R()*30-15,y:(prev.y+y)/2}:null}}
+function reset(){
+P=[{bx:
