@@ -1,1 +1,19 @@
-.
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font-family:system-ui;text-align:center">
+<script>
+function make(w,h,name,yazi){
+const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+g.fillStyle='#0F1226';g.fillRect(0,0,w,h);
+const x=yazi?w*.2:w/2,y=h/2,s=h/512;
+const dot=(a,b,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(a,b,r,0,7);g.fill()};
+g.strokeStyle='#5DCAA5';g.lineWidth=14*s;g.beginPath();g.arc(x,y,165*s,0,7);g.stroke();
+dot(x,y,85*s,'#EF9F27');dot(x-25*s,y-20*s,22*s,'#BA7517');
+g.save();g.translate(x+117*s,y-117*s);g.rotate(Math.PI/4);g.scale(6*s,6*s);g.fillStyle='#fff';
+g.beginPath();g.moveTo(12,0);g.lineTo(-8,-8);g.lineTo(-4,0);g.lineTo(-8,8);g.fill();g.restore();
+if(yazi){g.fillStyle='#fff';g.font='bold 72px system-ui';g.fillText('Yörünge',w*.4,h*.47);g.fillText('Kaptanı',w*.4,h*.65)}
+const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=name;a.textContent=name+' indir';
+a.style.display='block';a.style.margin='8px';c.style.maxWidth='90%';document.body.append(c,a)}
+make(512,512,'icon-512.png');make(192,192,'icon-192.png');make(1024,500,'kapak.png',true);
+  </script>
